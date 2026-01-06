@@ -1,10 +1,21 @@
-const express= require('express');
+const express = require('express');
 require('dotenv').config();
-const connectDB =require('./config/db.js');
+const connectDB = require('./config/db.js')
+const userRoute = require('./routes/userRoute.js');
 
 const app = express();
 const port = process.env.PORT || 7000;
 
 
-app.get('/',(req,res)=>res.send('Hellow wolrd'));
-app.listen(port,()=>console.log(`Example app listening on port ${port}`));
+app.use(express.json())
+
+app.use('/api/user', userRoute);
+
+
+app.get('/', (req, res) => res.send('Hellow wolrd'));
+
+connectDB().then(() => {
+    app.listen(port, () => {
+        console.log(`🚀 Server running on port ${port}`)
+    })
+})
