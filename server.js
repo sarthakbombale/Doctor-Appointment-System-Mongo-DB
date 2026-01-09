@@ -18,9 +18,6 @@ app.use('/api/user', userRoute);
 
 app.get('/', (req, res) => res.send('Hellow wolrd'));
 
-app.use('/api/user', userRoute)
-app.use('/api/doc', docRoute)
-
 
 connectDB().then(() => {
     app.listen(port, () => {
