@@ -1,35 +1,35 @@
-const User = require('../models/userModel.js')
+const User = require('../models/userModel')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 require('dotenv').config()
 
-BASEURL = 'http://localhost:7005/uploads/'
+BASEURL='http://localhost:7005/uploads/'
 
-const register = async (req, res) => {
+const register = async (req,res)=>{
     console.log(req.body)
-    let { name, email, password, contactNumber, address } = req.body
+    let {name, email,password, contactNumber,address} = req.body
     let imagePath = req.file ? req.file.filename : null
     try {
         const existingUser = await User.findOne({
-            email
+           email
         })
         console.log(existingUser)
 
-        if (!existingUser) {
+        if(!existingUser){
 
-            console.log(password)
-            const salt = await bcrypt.genSalt(10)
-            password = await bcrypt.hash(req.body.password, salt)
-            console.log("hashed password", password)
-            const regUser = await User.create({ name, email, password, contactNumber, address, imagePath })
-
-            res.status(200).send({ msg: "Register successfully", success: true })
-            if (existingUser) {
-                res.status(200).send({ msg: "User already exists", success: false })
-            }
+        console.log(password)
+        const salt = await  bcrypt.genSalt(10)
+        password = await bcrypt.hash(req.body.password,salt)
+        console.log("hashed password", password)
+        await User.create({name, email,password, contactNumber,address,imagePath})
+      
+        res.status(200).send({msg:"Register successfully", success:true})
+        if(existingUser){
+            res.status(200).send({msg:"User already exists",success:false})
         }
-    } catch (error) {
-        res.status(500).send({ msg: "Server Error" })
+    }
+ }catch (error) {
+        res.status(500).send({msg:"Server Error"})
     }
 }
 
@@ -101,12 +101,5 @@ const getUserInfo = async (req, res) => {
     }
 };
 
-const doctorList = async (req, res) => {
-    try {
-    } catch (error) {
-        res.status(500).send({ msg: "Server Error" });
-    }
-};
 
-
-module.exports = { register, login, getUserInfo,doctorList }
+module.exports = {register,login,getUserInfo}

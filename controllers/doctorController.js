@@ -1,5 +1,5 @@
-const Doctor = require("../models/doctorModel.js");
-const User = require("../models/userModel.js");
+import Doctor from "../models/Doctor.js";
+import User from "../models/userModel.js";
 
 const applyDoctor = async (req, res) => {
   try {
@@ -25,54 +25,74 @@ const applyDoctor = async (req, res) => {
   }
 };
 
+// 
 const docStatus = async (req, res) => {
   try {
-    //admin req.user.id
-    // DoctorID = req.params.DoctorID   Doctor model
-    //     Doctor model status ->accepted
-    //    if status is accepted -> createdBy  = userID   -> role ->doctor
-
     const DoctorID = req.params.DoctorID;
-    console.log(req.user.id, "admin", req.params.DoctorID, "DoctorID");
-    const getDoctor = await Doctor.findById(DoctorID);
-    console.log(getDoctor);
-    if (!getDoctor) {
-      res.status(400).send({ msg: "Doctor not found", success: true });
-    } else {
-      // 2️⃣ Update doctor status
+    const { status } = req.body;
 
-      const updatedDoc = await Doctor.findByIdAndUpdate(
-        DoctorID,
-        {
-          $set: { status: req.body.status },
-        },
-        { new: true, runValidators: true }
-      );
-      console.log("updatedDoc",updatedDoc)
-      if (!updatedDoc) {
-        res.status(400).send({ msg: "Doctor not found", success: true });
-      }
-      if(updatedDoc.status == 'Accept'){
-            newDoctorUser = await User.findByIdAndUpdate(updatedDoc.userID,{
-                $set:{role:"Doctor"}
-            })
-            res.status(202).send({msg:"Doctor ban gaye AAP Congratulations..."})
-      }else{
-res
-        .status(200)
-        .send({ msg: "doctor updated successfully", success: true });
-      }
-      
+    const getDoctor = await Doctor.findById(DoctorID);
+
+    if (!getDoctor) {
+      return res.status(404).send({
+        success: false,
+        msg: "Doctor not found",
+      });
     }
+
+    // Update doctor status
+    const updatedDoc = await Doctor.findByIdAndUpdate(
+      DoctorID,
+      { status },
+      { new: true }
+    );
+
+    // If accepted → update user role
+    if (status === "Accepted") {
+      await User.findByIdAndUpdate(updatedDoc.userID, {
+        role: "Doctor",
+      });
+
+      return res.status(200).send({
+        success: true,
+        msg: "Doctor approved successfully",
+      });
+    }
+
+    // For Reject / Pending
+    return res.status(200).send({
+      success: true,
+      msg: "Doctor status updated successfully",
+    });
+
   } catch (error) {
-    res.status(500).send({ msg: "Server Error" });
+    console.error("docStatus error:", error);
+    return res.status(500).send({
+      success: false,
+      msg: "Server Error",
+    });
   }
 };
 
-module.exports = {
-  applyDoctor,
-  docStatus
-//   getDoctorInfo,
-//   updateDoctor,
-//   deleteDoctor,
+
+
+
+
+const getDoctorList = async (req, res) => {
+  try {
+    const doctors = await Doctor.find().populate("userID");
+    console.log(doctors)
+    res.status(200).send({
+      success: true,
+      doctors,
+    });
+  } catch (error) {
+    res.status(500).send({
+      success: false,
+      msg: "Error fetching doctors",
+    });
+  }
 };
+
+
+export { applyDoctor,docStatus,getDoctorList}
